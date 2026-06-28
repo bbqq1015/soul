@@ -18,17 +18,18 @@
 
 | 项 | 值 |
 |----|-----|
-| 人格版本 | **v1.8**（Bot 运行中，早期版本 bug 已在新版本修复） |
+| 人格版本 | **v1.8**（Bot 运行中） |
 | 最新稳定版 | **v1.2**（92.8/100） |
 | 运行载体 | Telegram Bot `@qxyzq_bot` |
 | LLM | DeepSeek Chat（`deepseek-chat`） |
 | 嵌入模型 | SiliconFlow `BAAI/bge-large-zh-v1.5` (1024维) |
-| 记忆 | Mem0 Bridge v3.0 + Qdrant 本地（279 条记忆，端口 8800） |
+| 记忆 | Mem0 Bridge v3.0 + Qdrant 本地（483 条记忆，端口 8800） |
 | 向量库 | `mem0-bridge/mem0_data/`（Qdrant 本地文件，COSINE 距离） |
 | 上次测试 | 2026-06-28：v1.8 = 86.7/100（30轮）；v1.2 = 92.8/100（30轮） |
 | Bot Prompt | 当前内嵌 v1.8（9.8KB，约 4000 tokens） |
 | 网络 | 需 Cloudflare WARP 绕过封锁访问 Telegram API |
 | Python | `mem0-venv/Scripts/python.exe`（虚拟环境） |
+| Git | 2 commits，单分支 `master` |
 
 ---
 
@@ -249,8 +250,12 @@ Bot 的 `SYSTEM_PROMPT` 变量当前内嵌 v1.8。
    命名：vX.Y_Telegram_YYYY-MM-DD.txt
 2. cd 03_AI化/测试脚本 && python test_with_dialogue_db.py vX.Y_Telegram_YYYY-MM-DD 30
 3. 检查结果（分数 + 违规类型 + 具体回复）
-4. 满意 → 同步到 Bot → 重启 Bot → 更新 PROJECT.md
+4. 满意 → 同步到 Bot → 重启 Bot → 跑自校验
+5. git add -A && git commit -m "vX.Y: <what changed>"
+6. 更新 PROJECT.md §2（版本号）、§6（测试结果）、§8（关键节点）
 ```
+
+每次改人格必须产生至少一个清晰的 git commit。消息格式：`vX.Y: <summary>`。
 
 ### 5.5 同步 Prompt 到 Bot
 
@@ -346,14 +351,50 @@ python realistic_test_v3.py v1.8 5
 
 ---
 
-## 8. 关键约定与陷阱
+## 8. 版本演变史
+
+> **主源：`git log`**。以下为快速参考摘要。完整历史见 `git log --oneline`。
+
+### 8.1 整体阶段
+
+| 阶段 | 时间 | 版本 | 主题 |
+|------|------|------|------|
+| Phase 0 | 06-26 | v0.3.0 → v0.4.9 | 角色卡探索：规则手册→文字模型（SillyTavern） |
+| Phase 1 | 06-27 | v0.5.0 → v0.7.2 | Telegram 迁移 + 测试驱动（根除"但"泄漏） |
+| Phase 2 | 06-28 上午 | v0.8 → v1.1 | 深度分析 + 中文化 |
+| Phase 3 | 06-28 下午 | v1.2 → v1.5 | 测试框架修复 + 精准迭代 |
+| Phase 4 | 06-28 晚 | v1.6 → v1.8 | 真实情境 + 精简优化 |
+
+### 8.2 关键节点
+
+| 版本 | 分数 | 地位 |
+|------|------|------|
+| v0.7.2 | — | Phase 1 终版，根除"但"泄漏 |
+| **v1.2** | **92.0** | **最佳稳定版**，零违规 |
+| v1.3 | 91.1 | R26 回归，未超越 v1.2 |
+| **v1.8** | **86.7** | **当前 Bot 运行版**，56% 两句话违规 |
+
+### 8.3 关键里程碑
+
+| 日期 | 事件 |
+|------|------|
+| 06-26 | 首个 Prompt v0.3.0。SillyTavern 角色卡时代。 |
+| 06-27 | Telegram Bot `@qxyzq_bot` 上线。Mem0 Bridge v3.0。50轮测试。 |
+| 06-28 | v1.2 达 92.0 最高分。测试脚本 bug 修复。文件夹重整。v1.8 部署。 |
+
+详细版本差异见 `git log -p` 和 `Prompt_Versions/README.md`。
+
+---
+
+## 9. 关键约定与陷阱
 
 | 约定 | 说明 |
 |------|------|
 | Telegram 是主通道 | 不用 SillyTavern。手机像真人短信 |
 | Prompt 即代码 | SYSTEM_PROMPT 嵌在 telegram_bot.py，不依赖外部文件加载 |
 | 测试驱动迭代 | 每次改人格必须跑 test_with_dialogue_db.py |
-| Prompt 版本存档 | Prompt_Versions/ 保存所有历史版本 txt |
+| Git 是历史主源 | 每次实质性改动必须 commit。消息格式：`vX.Y: <what changed>` 或 `Fix: <what>` |
+| Prompt 版本存档 | Prompt_Versions/ 保留所有历史 txt（辅助，Git 为主线） |
 | 记忆共享 | Bot 和 Bridge 共享同一 Qdrant 库 |
 | 中文优先 | 从 v1.0 起全部中文 Prompt，英文版（v0.9）已废弃 |
 
@@ -372,7 +413,7 @@ python realistic_test_v3.py v1.8 5
 
 ---
 
-## 9. 智能体操作规定
+## 10. 智能体操作规定
 
 ### 核心原则：按需读取，不要全读
 
@@ -392,7 +433,7 @@ python realistic_test_v3.py v1.8 5
 | 修改测试 | `03_AI化/测试脚本/test_with_dialogue_db.py` |
 | 修改/部署 Bot | `03_AI化/工具与部署/Telegram/telegram_bot.py` |
 | 修改记忆系统 | `03_AI化/工具与部署/mem0-bridge/mem0_bridge.py` |
-| 查版本历史 | `03_AI化/Prompt_Versions/README.md` 或 `04_迭代记录/Changelog.md` |
+| 查版本历史 | `git log --oneline`，详情 `git log -p`。补充参考：`Prompt_Versions/README.md`、`Changelog.md` |
 
 ### 禁止操作
 
@@ -408,17 +449,24 @@ python realistic_test_v3.py v1.8 5
 - 中型任务（修改 Bot、调试 Bridge）：≤10000 tokens
 - 大型任务（重构、迁移）：≤20000 tokens
 
-### 更新规则（每次做完工作必须更新 PROJECT.md）
+### 更新规则（每次做完工作必须 commit + 更新 PROJECT.md）
 
-| 操作 | 更新 PROJECT.md |
-|------|-----------------|
-| 改人格 | §2（版本号）+ §5（核心要素摘要） |
-| 加/改服务 | §4 |
-| 跑测试 | §6（指标表） |
-| 改路线图 | §7 |
-| 新约定/新陷阱 | §8 |
-| 改目录结构 | §3 |
-| 任何实质性工作 | 文件末尾的 `last_modified` 时间戳 |
+| 操作 | 更新 |
+|------|------|
+| 改人格 | §2（版本号）+ §5（核心要素）+ `git commit` |
+| 加/改服务 | §4 + `git commit` |
+| 跑测试 | §6（指标表）+ `git commit` |
+| 改路线图 | §7 + `git commit` |
+| 新约定/新陷阱 | §9 + 对应章节 + `git commit` |
+| 改目录结构 | §3 + `git commit` |
+| 任何实质性工作 | 文件末尾 `last_modified` + `git commit` |
+
+**Commit 消息格式**：
+- 改人格：`vX.Y: <what changed>`
+- 改服务/脚本/文档：`Fix: <what>` 或 `Add: <what>`
+- 改配置/启动脚本：`Chore: <what>`
+
+**原则**：Git 是唯一的真实历史来源。不要积累一堆未提交的改动。做完一件事就 commit 一次。
 
 ### 自校验命令
 
@@ -444,7 +492,8 @@ print('ALL OK' if ok1 and ok2 else 'FIX NEEDED')
 
 ---
 
-> **last_modified**: 2026-06-28 17:30 UTC+8
+> **last_modified**: 2026-06-28 23:00 UTC+8
 > **personality_version**: v1.8（Bot 运行）/ v1.2（最佳稳定）
 > **bot**: @qxyzq_bot
-> **bridge**: v3.0.0, 279 memories
+> **bridge**: v3.0.0, 483 memories
+> **git**: master, 2 commits
