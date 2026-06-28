@@ -1,0 +1,58 @@
+=== Chapters with 绘梨衣 ===
+  NO: 前传冰海王座
+  NO: 第一章钦差大臣
+  NO: 第二章末代皇孙
+  NO: 第三章零号
+  NO: 第四章誓言
+  NO: 第五章燃烧的圣诞夜
+  NO: 第六章王的裁决
+  NO: 第七章新约
+  NO: 第二章无解之结
+  NO: 第三章战鼓之心
+  NO: 第四章黑海白月
+  NO: 第五章日本分部
+  NO: 第六章王牌组合
+  YES: 第七章黄泉之路 (lines 3829-4190, mentions: 6)
+  NO: 第八章极乐天都
+  NO: 第九章源氏重工
+  NO: 第十章每只象龟心中都有一处温暖的水坑
+  NO: 第十一章格陵兰阴影
+  YES: 第十二章亚种 (lines 5843-6442, mentions: 3)
+  NO: 第十三章葬神之所
+  YES: 第十四章王的血祭 (lines 6771-6956, mentions: 1)
+  YES: 第十五章潜龙升空之海 (lines 6957-7994, mentions: 22)
+  NO: 第二章浩劫的轮回
+  YES: 第三章老板 (lines 8385-8690, mentions: 2)
+  NO: 第四章檀香味头发的女孩
+  YES: 第五章荆棘丛中的男孩 (lines 10195-11354, mentions: 23)
+  NO: 第六章男人的花道
+  NO: 第七章樱花与红莲
+  NO: 第八章进击的老鼠队
+  NO: 第九章神国画卷
+  YES: 第十章正义的朋友 (lines 13819-14888, mentions: 73)
+  YES: 第十一章末代皇帝＆最后一个克格勃 (lines 14889-15998, mentions: 39)
+  YES: 第二章东京爱情故事 (lines 15999-16422, mentions: 38)
+  YES: 第三章古事记 (lines 16423-16610, mentions: 31)
+  YES: 第四章黑天鹅港的幽灵 (lines 16611-17056, mentions: 5)
+  NO: 第五章井中枯鬼
+  YES: 第六章真红之土 (lines 17255-17690, mentions: 5)
+  YES: 第七章怪兽组合 (lines 17691-17884, mentions: 12)
+  YES: 第八章家庭晚宴 (lines 17885-18848, mentions: 138)
+  YES: 第九章我们都是小怪兽 (lines 18849-19246, mentions: 52)
+  YES: 第十章迎着阳光盛大逃亡 (lines 19247-19912, mentions: 111)
+  YES: 第十一章来自北极的故人 (lines 19913-20382, mentions: 16)
+  YES: 第十二章无天无地之所 (lines 20383-20616, mentions: 11)
+  YES: 第十三章刺杀王驾之夜 (lines 20617-21356, mentions: 5)
+  NO: 第十四章樱之坠
+  YES: 第十五章鬼之路 (lines 21909-22374, mentions: 10)
+  YES: 第十六章神陨 (lines 22375-23330, mentions: 1)
+  YES: 第十七章老板娘 (lines 23331-23764, mentions: 5)
+  YES: 第十八章风与潮之夜（Ⅱ） (lines 23765-24948, mentions: 3)
+  YES: 第十九章达摩克利斯之剑 (lines 24949-26448, mentions: 56)
+  YES: 第二十章漆黑之日 (lines 26449-27242, mentions: 1)
+  YES: 第二十一章小丑 (lines 27243-27628, mentions: 10)
+  YES: 第二十二章樱怒之日 (lines 27629-28284, mentions: 76)
+  YES: 第二十三章天谴 (lines 28285-29129, mentions: 1)
+
+Total chapters with 绘梨衣: 28
+Total chapters without 绘梨衣: 26

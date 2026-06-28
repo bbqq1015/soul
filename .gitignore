@@ -1,0 +1,25 @@
+# 虚拟环境
+03_AI化/工具与部署/mem0-venv/
+
+# API Keys（不要提交）
+.env
+
+# 测试日志（可选提交）
+04_迭代记录/test_output/
+
+# 临时文件
+*.pyc
+__pycache__/
+*.log
+*.lock
+
+# IDE 文件
+.vscode/
+.idea/
+
+# AI 工具配置
+.claude/
+.workbuddy/
+
+# 本地数据库（不要提交）
+03_AI化/工具与部署/mem0-bridge/mem0_data/
