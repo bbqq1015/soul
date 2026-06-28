@@ -460,6 +460,7 @@ python realistic_test_v3.py v1.8 5
 ### 自校验命令
 
 每次更新版本号后执行：
+
 ```bash
 cd "C:/Users/ZHANG XIN YUE/Desktop/上杉绘梨衣_Character_Bible"
 "/c/Users/ZHANG XIN YUE/AppData/Local/Programs/Python/Python310/python" -c "
@@ -479,10 +480,50 @@ print('ALL OK' if ok1 and ok2 else 'FIX NEEDED')
 "
 ```
 
+### 工作收尾命令（每次做完事必跑）
+
+```bash
+cd "C:/Users/ZHANG XIN YUE/Desktop/上杉绘梨衣_Character_Bible"
+
+# 1. 看 git 状态
+git status --short
+
+# 2. 有改动就 commit（没改动跳过）
+git add -A && git commit -m "<按上方格式填>"
+
+# 3. 确认干净
+git status --short
+
+# 4. 同步 PROJECT.md §3 目录树与实际文件（如果增删了文件）
+#    手动检查 §3 的目录速查是否与实际 git ls-files 一致
+
+# 5. 更新末尾元数据
+#    改 last_modified 时间戳、personality_version、bridge memories 数量等
+```
+
+### 快速状态检查命令
+
+```bash
+# 服务是否活着
+curl -s http://127.0.0.1:8800/health
+
+# 记忆数量
+curl -s http://127.0.0.1:8800/health | python -c "import sys,json; d=json.load(sys.stdin); print(f'{d[\"memories\"]} memories')"
+
+# Python 进程
+tasklist | findstr python
+
+# Git 历史
+git log --oneline
+
+# Bot 内嵌哪个 Prompt 版本
+python -c "with open('03_AI化/工具与部署/Telegram/telegram_bot.py','r',encoding='utf-8') as f: b=f.read(); import re; m=re.search(r'版本：(\S+)',b); print(m.group(1) if m else '?')"
+```
+
 ---
 
-> **last_modified**: 2026-06-28 23:00 UTC+8
+> **last_modified**: 2026-06-28 23:30 UTC+8
 > **personality_version**: v1.8（Bot 运行）/ v1.2（最佳稳定）
 > **bot**: @qxyzq_bot
 > **bridge**: v3.0.0, 483 memories
-> **git**: master, 2 commits
+> **git**: master, 7 commits
