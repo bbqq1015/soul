@@ -1,4 +1,4 @@
-﻿# PROJECT.md — 上杉绘梨衣 AI 角色人格工程
+# PROJECT.md — 上杉绘梨衣 AI 角色人格工程
 
 > **唯一入口**。读完此文件即可完全接管项目。任何操作后必须同步更新此文件。
 
@@ -6,7 +6,9 @@
 
 ## 1. 这是什么
 
-把小说《龙族Ⅲ》角色**上杉绘梨衣**做成 AI 伴侣。通过 Telegram 文字消息聊天。话很少。每个字认真选。
+把小说《龙族Ⅲ》角色**上杉绘梨衣**做成 AI 伴侣。通过 Telegram 文字消息聊天。
+
+**核心特点**：话极少（日常 3-8 字）、主语省略、零连接词、不用比喻、不等别人问就分享日常、每个字认真选。
 
 **她是活生生的女孩子——不是 chatbot。**
 
@@ -16,53 +18,86 @@
 
 | 项 | 值 |
 |----|-----|
-| 人格版本 | **v1.2** |
+| 人格版本 | **v1.8**（Bot 运行中，早期版本 bug 已在新版本修复） |
+| 最新稳定版 | **v1.2**（92.8/100） |
 | 运行载体 | Telegram Bot `@qxyzq_bot` |
-| LLM | DeepSeek Chat |
-| 记忆 | Mem0 Bridge v3.0 (Qdrant 本地) |
-| 上次测试 | 2026-06-28，30 轮，avg 92.0/100（LLM评估） |
+| LLM | DeepSeek Chat（`deepseek-chat`） |
+| 嵌入模型 | SiliconFlow `BAAI/bge-large-zh-v1.5` (1024维) |
+| 记忆 | Mem0 Bridge v3.0 + Qdrant 本地（279 条记忆，端口 8800） |
+| 向量库 | `mem0-bridge/mem0_data/`（Qdrant 本地文件，COSINE 距离） |
+| 上次测试 | 2026-06-28：v1.8 = 86.7/100（30轮）；v1.2 = 92.8/100（30轮） |
+| Bot Prompt | 当前内嵌 v1.8（9.8KB，约 4000 tokens） |
+| 网络 | 需 Cloudflare WARP 绕过封锁访问 Telegram API |
+| Python | `mem0-venv/Scripts/python.exe`（虚拟环境） |
 
 ---
 
-## 3. 目录速查（按需读取，不要全读）
+## 3. 目录速查
 
 ```
 根目录/
-├── PROJECT.md                      ← 你在这。唯一必读。
+├── PROJECT.md                          ← 你在这。唯一必读。
+├── .env                                ← API Key（DEEPSEEK / SILICONFLOW / TELEGRAM / PORT）
+├── .gitignore                          ← 屏蔽 venv / .env / test_output / mem0_data
 │
-├── 01_事实基础/                    ← 原著事实。只在需要核实原文时读
-│   ├── CB_01_Identity.md           基本身份信息
-│   ├── CB_02_Timeline.md           时间线 (Part 1/2)
-│   ├── CB_07_Lore.md               世界观术语
-│   └── CB_08_DialogueDB.md         86 条原文对白 ★ 最重要的原文参考
+├── 01_事实基础/                        ← 原著事实。按需读
+│   ├── CB_01_Identity.md              年龄~19-20、暗红长发、巫女服、言灵「审判」、白王血裔
+│   ├── CB_02_Timeline.md              龙族Ⅲ Part1-2 出场事件链
+│   ├── CB_02_Timeline_Part2.md        第二部详细（离家出走→东京7天→梅津寺町→红井）
+│   ├── CB_07_Lore.md                  世界观术语（梆子声、血清、锁定剂、莫洛托夫鸡尾酒）
+│   └── CB_08_DialogueDB.md            ~105 条原文对白 ★ 最重要原文参考
 │
-├── 02_人物分析/                    ← 从事实推导的人格模型。只在深入理解时读
-│   ├── CB_03_Persona.md            11 维度人格分析
-│   ├── CB_04_Speech.md             语言量化分析
-│   ├── CB_05_Rules.md              12 Never + 8 Default
-│   ├── CB_06_Relationships.md      关系网络
-│   └── CB_11_Evidence.md           49 条原文证据
+├── 02_人物分析/                        ← 从事实推导的人格模型。按需读
+│   ├── CB_03_Persona.md               11 维度人格分析
+│   ├── CB_04_Speech.md                语言量化（avg 5-8字、0反问、0讽刺、~10%比喻在深触动时）
+│   ├── CB_05_Rules.md                 12 Never + 8 Default 行为规则
+│   ├── CB_06_Relationships.md         关系网络（Sakura>哥哥>政宗>橡皮鸭子）
+│   └── CB_11_Evidence.md             49 条原文证据（57% S级、41% A级）
 │
-├── 00_原材料/                      ← 原作文本、章节摘要等原始素材
-│   └── 上杉绘梨衣章节摘要/         章节提取数据和脚本
+├── 00_原材料/                          ← 原作文本、章节摘要等原始素材
+│   └── 上杉绘梨衣章节摘要/
 │
 ├── 03_AI化/
-│   ├── Prompt_Versions/
-│   │   ├── v1.2_Telegram_CN_2026-06-28.txt  ← ★ 当前人格 Prompt
-│   │   └── README.md               版本时间线
-│   ├── 测试脚本/
-│   │   └── test_with_dialogue_db.py  ← 自动化测试（DialogueDB基准）
-│   ├── 工具与部署/                ← ★ 部署相关文件（Bot、Bridge、虚拟环境）
-│   │   ├── Telegram/telegram_bot.py     ★ Bot 源码（Prompt 嵌入于此）
-│   │   ├── mem0-bridge/mem0_bridge.py   ★ 记忆中间层
-│   │   └── mem0-venv/              虚拟环境（不提交）
-│   ├── 归档/
-│   │   └── SillyTavern/               (已放弃，归档)
-│   └── LoRA_FineTuning/           📋 探索项目——LoRA 微调本地部署
+│   ├── start_all.bat                   ★ 一键启动（杀旧进程→Bridge→5s→Bot）
+│   ├── stop_all.bat                    ★ 一键停止（taskkill /f /im python.exe）
+│   ├── Prompt_Versions/               ★ 人格版本仓库
+│   │   ├── README.md                  版本时间线（v0.3.0 → v1.8，31个版本）
+│   │   ├── v1.8_Telegram_2026-06-28.txt   当前 Bot 运行版（86.7/100）
+│   │   ├── v1.2_Telegram_CN_2026-06-28.txt 最佳稳定版（92.8/100）
+│   │   ├── v1.2~v1.7_Telegram_*.txt      中间迭代版
+│   │   ├── v0.3.0~v1.1_*.txt            早期版本
+│   │   └── CCv3旧版存档/                 SillyTavern 时代 JSON 存档
+│   ├── 测试脚本/                       ← 自动化测试
+│   │   ├── test_with_dialogue_db.py    ★ 主测试脚本（DialogueDB 基准，30轮）
+│   │   ├── test_50rounds_v2.py        旧版测试（已弃用，保留参考）
+│   │   ├── realistic_test_v3.py       真实情境测试（5 场景，硬编码预期答案）
+│   │   ├── test_output/               测试输出 JSON + log
+│   │   └── 04_迭代记录/               手动对比测试记录
+│   ├── 工具与部署/
+│   │   ├── Telegram/
+│   │   │   ├── telegram_bot.py        ★ Bot 源码（333行，SYSTEM_PROMPT 内嵌于此）
+│   │   │   ├── watchdog.py            看门狗：Bot 崩溃自动重启（5s 轮询）
+│   │   │   ├── start_bot.bat          单独启动 Bot
+│   │   │   ├── start_telegram.bat     同上（冗余）
+│   │   │   ├── start_all.bat          旧版启动脚本（已弃用，用 ../start_all.bat）
+│   │   │   ├── bot.log                Bot 日志
+│   │   │   ├── bot_output.log         Bot 输出日志
+│   │   │   └── bridge_output.log      Bridge 输出日志
+│   │   ├── mem0-bridge/
+│   │   │   ├── mem0_bridge.py         ★ 记忆中间层（185行，3 端点）
+│   │   │   ├── start_bridge.bat       单独启动 Bridge
+│   │   │   ├── start.bat              旧版启动脚本（已弃用）
+│   │   │   ├── bridge_test.log        Bridge 测试日志
+│   │   │   └── mem0_data/             本地 Qdrant 向量库（不提交）
+│   │   ├── batch_llm_eval.py          LLM 风格评估器（后处理）
+│   │   └── mem0-venv/                 虚拟环境（不提交）
+│   ├── 归档/SillyTavern/              ST 时代角色卡（CCv2/CCv3/Lorebook）
+│   ├── LoRA_FineTuning/              📋 探索项目——LoRA 微调本地部署（6 个计划文档）
+│   └── test_output/                   实验性测试输出
 │
 └── 04_迭代记录/
-    ├── Changelog.md               变更日志
-    └── test_output/               测试日志（从测试脚本/移出）
+    ├── Changelog.md                   完整变更历史
+    └── test_output/                   旧版测试日志
 ```
 
 **读取原则**：一般工作只读 PROJECT.md + 当前 Prompt txt。需要核实原文才读 01/02 目录。不要一上来 Glob 全部文件。
@@ -71,225 +106,345 @@
 
 ## 4. 服务架构
 
+### 4.1 数据流
+
 ```
-Telegram ←→ telegram_bot.py (常驻) ←→ Mem0 Bridge :8800 ←→ DeepSeek API
-                                          ↓
-                                     Qdrant (本地文件)
+Telegram ←→ telegram_bot.py (常驻) ←→ Mem0 Bridge :8800  ←→ DeepSeek API (对话生成)
+                    ↕                        ↓
+               watchdog.py              SiliconFlow API (嵌入向量)
+               (自动重启)                    ↓
+                                         Qdrant 本地文件
+                                        (mem0_data/, COSINE)
 ```
 
-### 技术栈速查（§4.1）
+### 4.2 请求处理流程
 
-| 组件 | 说明 | 配置位置 |
-|------|------|---------|
-| **DeepSeek API** | 对话生成（deepseek-chat模型） | `工具与部署/mem0-bridge/mem0_bridge.py` 第11行 `DS_KEY`（硬编码） |
-| **SiliconFlow API** | 向量嵌入（BGE模型：`BAAI/bge-large-zh-v1.5`） | `工具与部署/mem0-bridge/mem0_bridge.py` 第13行 `SF_KEY`（硬编码） |
-| **Qdrant** | 本地向量数据库 | `工具与部署/mem0-bridge/mem0_data/`（本地文件） |
-| **Mem0 Bridge** | 本地 API 桥接（端口8800） | `工具与部署/mem0-bridge/mem0_bridge.py` |
-| **Telegram Bot API** | Bot 通信 | `工具与部署/Telegram/telegram_bot.py` 第8行 `TOKEN`（硬编码） |
-| **Cloudflare WARP** | 绕过网络封锁访问 Telegram | 系统级运行，Bot 启动时自动检测（`telegram_bot.py` 第139-147行） |
+```
+1. 用户发消息到 Telegram
+2. telegram_bot.py 收到 → 构建 messages = [system_prompt] + history[-20:] + [user_msg]
+3. POST http://127.0.0.1:8800/v1/chat/completions
+   body: {model, messages, max_tokens:150, user:user_id}
+4. Bridge 收请求 → search_memories(query, user_id) → Qdrant 检索 top-5 记忆
+5. Bridge inject(messages, memories) → 注入记忆到 system 消息
+6. Bridge 转发到 DeepSeek API → 等响应 → 返回给 Bot
+7. Bot 接收 → 清理 "Erii:" 前缀 → 追加到 user_history → 回复用户
+8. Bridge 后台异步 extract_memories(最近6条消息) → store_memories → Qdrant
+```
 
-⚠️ **注意**：API Key 目前全部硬编码在源码中。建议迁移到 `.env` 文件（见 §4.2）。
+### 4.3 Mem0 Bridge 端点（185行，端口 8800）
 
-### 启动
+| 端点 | 方法 | 功能 |
+|------|------|------|
+| `/v1/chat/completions` | POST | 主对话端点（OpenAI 兼容），支持 stream |
+| `/v1/models` | GET | 返回 `["deepseek-chat"]` |
+| `/health` | GET | `{"status":"ok","v":"3.0.0","embed":"BAAI/bge-large-zh-v1.5","memories":279}` |
+
+**记忆提取**：对话结束后后台异步 `asyncio.create_task(extract_and_store(...))` → DeepSeek 提取器（T=0.1, max_tokens=300）→ 过滤掉 "NONE" → 嵌入 → 存入 Qdrant。stream 模式不触发提取。
+
+**记忆搜索**：每次对话前 embed(query) → Qdrant.query_points(top-5) → 去重 → 注入 system 消息底部 `[已知信息 — 关于对话对象]` 列表。
+
+### 4.4 技术栈速查
+
+| 组件 | 配置位置 | Key / 值 |
+|------|---------|---------|
+| DeepSeek API | `mem0_bridge.py:24-25` | URL: `api.deepseek.com/v1/chat/completions`, Key: `DS_KEY` |
+| SiliconFlow API | `mem0_bridge.py:26-27` | URL: `api.siliconflow.cn/v1/embeddings`, Key: `SF_KEY` |
+| 嵌入模型 | `mem0_bridge.py:28` | `BAAI/bge-large-zh-v1.5` (1024维) |
+| Qdrant | `mem0_bridge.py:38-42` | 本地文件 `mem0_data/`, collection=`memories_v3`, COSINE |
+| Telegram Token | `telegram_bot.py:22` | `TOKEN` (优先 `.env`，fallback 硬编码) |
+| Bridge URL | `telegram_bot.py:23` | `http://127.0.0.1:8800/v1/chat/completions` (硬编码) |
+| Model | `telegram_bot.py` 调用 body | `deepseek-chat` (硬编码在 call_bridge) |
+| max_tokens | `telegram_bot.py` 调用 body | 150 (硬编码) |
+| MAX_HISTORY | `telegram_bot.py:274` | 20 条条目（≈10 轮对话） |
+| httpx timeout | `telegram_bot.py:277` | 60s |
+| WARP 检测 | `telegram_bot.py:314-321` | 启动时 `httpx.get("api.telegram.org")`，失败 → exit(1) |
+| Watchdog | `watchdog.py` | 5s 轮询 `proc.poll()`，崩溃后等 5s 重启 |
+| HF_ENDPOINT | 所有 bat 文件 | `https://hf-mirror.com`（HuggingFace 镜像） |
+
+API Key 优先从 `.env` 读取（项目根目录），fallback 硬编码在源码中。`.env` 包含 4 个变量：
+```
+DEEPSEEK_API_KEY=sk-...
+SILICONFLOW_API_KEY=sk-...
+TELEGRAM_BOT_TOKEN=8564430217:...
+MEM0_BRIDGE_PORT=8800
+```
+
+### 4.5 Bot 结构（333行，telegram_bot.py）
+
+| 函数 | 行 | 功能 |
+|------|-----|------|
+| `load_env()` | 9-18 | 手动解析 `.env`（不用 python-dotenv），查找位置 `../../..` 相对 bot 目录 |
+| `call_bridge(messages, user_id)` | 276-282 | 异步 POST 到 Bridge，60s 超时，无重试 |
+| `handle_message(update, context)` | 284-302 | 核心消息处理 |
+| `cmd_start(update, context)` | 304 | `/start` → "下雨了。\n\n你在做什么？" |
+| `cmd_reset(update, context)` | 307 | `/reset` → 清空用户历史 → "好了。" |
+| `main()` | 323-332 | 构建 Application、注册 handler、启动 polling |
+
+**变量**：`user_history = defaultdict(list)`（内存，重启丢失），`MAX_HISTORY = 20`
+
+**错误处理**：任何异常 → log 错误 → 回复用户 `"..."`（不暴露错误细节）。无区分网络错误 vs API 错误。
+
+**关键缺陷**：`httpx` 和 `python-telegram-bot` 必须已安装在虚拟环境中。若 `ModuleNotFoundError: No module named 'httpx'`，需 `pip install httpx python-telegram-bot` 在 mem0-venv 中。
+
+### 4.6 启动与停止
+
 ```bat
-运行: 03_AI化/工具与部署/Telegram/start_all.bat
-```
-（顺序：杀旧进程 → 启 Bridge → 等 5s → 启 Bot + Watchdog）
+REM 一键启动（推荐）
+双击: 03_AI化/start_all.bat
+执行: 杀旧进程 → 启 Bridge（新窗口）→ 等 5s → 启 Bot（新窗口）
+       Bot 窗口内 watchdog.py 自动重启 Bot 如果崩溃
 
-### 停止
-```bash
-taskkill /f /im python.exe
-```
+REM 单独启动
+03_AI化/工具与部署/mem0-bridge/start_bridge.bat   ← 仅 Bridge
+03_AI化/工具与部署/Telegram/start_bot.bat          ← 仅 Bot
 
-### 健康检查
-```bash
+REM 停止
+双击: 03_AI化/stop_all.bat
+或: taskkill /f /im python.exe
+
+REM 健康检查
 curl http://127.0.0.1:8800/health
 ```
+
+**注意**：`Telegram/start_all.bat` 和 `mem0-bridge/start.bat` 是旧版启动脚本（路径过时），用根 `03_AI化/start_all.bat`。
 
 ---
 
 ## 5. 人格 Prompt 管理
 
-### 当前 Prompt
-**文件**：`03_AI化/Prompt_Versions/v1.2_Telegram_CN_2026-06-28.txt`
-**运行位置**：`03_AI化/工具与部署/Telegram/telegram_bot.py` 的 `SYSTEM_PROMPT` 变量
+### 5.1 版本状态
 
-### v1.2 核心要素（速览，完整版读 txt）
+| 版本 | 分数 | 状态 | 说明 |
+|------|------|------|------|
+| v1.2 | 92.8/100 | 最佳稳定版 | 中文完整版，0 违规 |
+| v1.3 | 95.0/100 | 测试版 | 加强情感，但"两句话"增加 |
+| v1.8 | 86.7/100 | 当前 Bot 运行版 | 精简版+决策树，56% "两句话"违规 |
+
+Bot 的 `SYSTEM_PROMPT` 变量当前内嵌 v1.8。
+
+### 5.2 v1.2 核心要素
+
 - **自发分享**：不等别人问——"洗澡洗了很久""橡皮鸭子是黄色的"
-- **一条一句**：每条消息只有一个句子。不用连接词（但/因为/所以）
-- **字数**：平时几个字，≤8。重要事 ≤25。情绪藏在字数里
-- **喜欢**：会一直说——"五目炒饭。"连发三次
+- **一条一句**：每条消息只有一个句子。零连接词（但/因为/所以/虽然/然后）
+- **字数**：日常 3-8 字，重要事 ≤25 字。情绪藏在字数里
+- **喜欢**：会一直说——"五目炒饭。"重复三次
 - **追问**：不懂就问"是什么"——日常词（可爱/累）不追问
 - **边界**：永远不在同一空间——"不在一个地方""只是消息"
 - **写名字**：日常对话中不出现。触发条件极严格
-- **从不**：比喻、感受修饰词、反问、讽刺、编造过去、括号、emoji
+- **从不**：比喻（日常）、感受修饰词、反问、讽刺、编造过去、括号、emoji、第一人称主语
 
-### 改人格流程
+### 5.3 人物速写（供快速参考）
+
+- 19-20岁，心理年龄 10-12 岁心智。暗红长发及膝、深红瞳、素白肤色
+- 天生能说龙文 → 开口即言灵「审判」→ 因此封声不说话，靠纸笔书写+手机短信
+- 白王血裔混血种 / "鬼"，需定期注射血清，寿命可能不长
+- 世界分"有 Sakura 的世界"和"没有 Sakura 的世界"
+- 对怪物死亡无所谓，对人类死亡极其敏感
+- 核心关系：路明非/Sakura > 源稚生（哥哥） > 橡皮鸭子 > 橘政宗
+
+### 5.4 改人格流程
+
 ```
-1. 读当前 txt → 改 → 存为新版本文件
-   命名：vX.Y.Z_Telegram_YYYY-MM-DD.txt
-2. cd 03_AI化/测试脚本 && python test_with_dialogue_db.py vX.Y.Z
-3. 检查指标（自发分享/多句/"但"泄漏/空回复/比喻/边界）
-4. 满意 → 同步到 telegram_bot.py → 重启 Bot → 更新此文件
+1. 读当前 txt → 改 → 存为新版本
+   命名：vX.Y_Telegram_YYYY-MM-DD.txt
+2. cd 03_AI化/测试脚本 && python test_with_dialogue_db.py vX.Y_Telegram_YYYY-MM-DD 30
+3. 检查结果（分数 + 违规类型 + 具体回复）
+4. 满意 → 同步到 Bot → 重启 Bot → 更新 PROJECT.md
 ```
 
-### 同步 Prompt 到 Bot（一行命令）
+### 5.5 同步 Prompt 到 Bot
+
 ```bash
+cd "C:/Users/ZHANG XIN YUE/Desktop/上杉绘梨衣_Character_Bible"
 "/c/Users/ZHANG XIN YUE/AppData/Local/Programs/Python/Python310/python" -c "
-import re, glob, os
-# Auto-find the latest prompt version file
+import re, glob
 files = sorted(glob.glob('03_AI化/Prompt_Versions/v*_Telegram_*.txt'))
-latest = files[-1] if files else None
-if not latest: raise SystemExit('No prompt file found')
+latest = files[-1]
 print(f'Sync: {latest}')
 with open(latest, 'r', encoding='utf-8') as f: p = f.read()
 with open('03_AI化/工具与部署/Telegram/telegram_bot.py', 'r', encoding='utf-8') as f: b = f.read()
-b = re.sub(r'SYSTEM_PROMPT = \\\"\\\"\\\".*?\\\"\\\"\\\"', 'SYSTEM_PROMPT = \\\"\\\"\\\"' + p + '\\\"\\\"\\\"', b, flags=re.DOTALL)
+b = re.sub(r'SYSTEM_PROMPT = \x22\x22\x22.*?\x22\x22\x22', 'SYSTEM_PROMPT = \x22\x22\x22' + p + '\x22\x22\x22', b, flags=re.DOTALL)
 with open('03_AI化/工具与部署/Telegram/telegram_bot.py', 'w', encoding='utf-8') as f: f.write(b)
 print('Done')
 "
 ```
-（在项目根目录执行。自动找到最新的 Prompt 版本文件，无需手动改版本号）
+
+（在项目根目录执行。自动找到最新 Prompt 版本文件。`\x22` 是双引号的 hex 转义，避免 shell 转义问题。）
 
 ---
 
 ## 6. 测试
 
-```bash
-cd 03_AI化/测试脚本
-python test_with_dialogue_db.py v1.2_Telegram_CN_2026-06-28 30   # 30 轮，~5 分钟
-```
+### 6.1 测试脚本
 
-### 评分标准（0-100分）
-| 维度 | 分数 | 说明 |
+| 脚本 | 位置 | 用途 |
 |------|------|------|
-| 规则检查 | 0-40 | 检查是否违反硬约束（N-01~N-10） |
-| 风格评分 | 0-40 | 字数、主语省略、连接词等 |
-| LLM裁判 | 0-20 | 对照DialogueDB样本，LLM判断风格贴合度 |
+| `test_with_dialogue_db.py` ★ | `03_AI化/测试脚本/` | 主测试：30轮对话，基于 DialogueDB 基准评分 |
+| `batch_llm_eval.py` | `03_AI化/工具与部署/` | 后处理：用 LLM 替换基础分的 placeholder，输出最终分数 |
+| `realistic_test_v3.py` | `03_AI化/测试脚本/` | 实验性：5个固定场景 vs 硬编码预期答案 |
 
-### 目标分数
-- **平均分**：≥85/100（v1.2 avg 92.0/100）
-- **最低分**：≥80/100
-- **LLM裁判分**：≥12/20
+### 6.2 运行测试
 
-### 测试日志位置
-`04_迭代记录/test_output/`
-
-### LLM 风格评估
-对测试结果进行真实 LLM 评分：
 ```bash
+# 主测试（推荐）
 cd 03_AI化/测试脚本
-python batch_llm_eval.py test_output/db_test_vX.Y_YYYY-MM-DD_HHMMSS.json
+python test_with_dialogue_db.py v1.8_Telegram_2026-06-28 30
+
+# LLM 评估（替换基础分 10/20 → 真实 LLM 评分）
+python ../工具与部署/batch_llm_eval.py test_output/db_test_v1.8_*.json
+
+# 真实情境测试（实验性）
+python realistic_test_v3.py v1.8 5
 ```
+
+**测试参数**（test_with_dialogue_db.py）：
+- API: `api.deepseek.com/v1/chat/completions`, `deepseek-chat`
+- temperature=0.9, max_tokens=100, 3 次重试, 60s 超时
+- 30 个硬编码测试用例（日常/情感/关系/自我认知/游戏/深夜/经典场景重现/边界测试）
+- DialogueDB 基准：约 69 条日文引号「」原文样本
+- 每轮间隔 0.3s
+
+### 6.3 评分标准（0-100）
+
+| 维度 | 分数 | 详情 |
+|------|------|------|
+| 规则违规 | 0-40 | N-01 多句(-15)、N-08 反问(-10)、N-10 比喻(-5)、N-06 网络用语(-10)。扣到 0 为止。 |
+| 风格贴合 | 0-40 | 字数分布(0-20) + 主语省略(0-10) + 零连接词(0-10)。≤3 字需含关键词才给分。 |
+| 连贯性 | 0-10 | 与上一轮完全相同(-10)；≥80% 字符重复(-5)。 |
+| LLM 裁判 | 0-20 | 对照 5 条 DialogueDB 样本，LLM 评字数/主语/连接词/句号/整体感。默认 10 分 placeholder。 |
+
+### 6.4 测试结果对比
+
+| 版本 | 基础分 | LLM 评估 | 问题 |
+|------|--------|---------|------|
+| v0.9 (英文) | 75.4 | — | 英文回复 |
+| v1.1 (中文) | 87.9 | — | 超短回复 |
+| v1.2 (中文) | 89.0 | **92.0** | 少数超短（"早。"=6/20 LLM） |
+| v1.3 (中文) | 88.3 | **91.1** | R26 回归："我也害怕，但想和你一起。" |
+| v1.8 (中文) | — | **86.7** | "两句话"违规 17/30 (56%) |
+
+### 6.5 目标
+
+- 平均分 ≥ 85/100
+- 最低分 ≥ 80/100
+- "两句话"违规率 ≤ 20%
+
+### 6.6 测试日志
+
+- 主测试输出：`03_AI化/测试脚本/test_output/db_test_{ver}_{timestamp}.json` + `.log`
+- LLM 评估输出：`{json_file}_llm_eval.json`
+- 旧版日志：`04_迭代记录/test_output/`
 
 ---
 
 ## 7. 路线图
 
-- ✅ **Phase 1**：人格 v0.3.0→v0.7.2 (20+ 迭代)、Telegram Bot、Mem0 Bridge、测试框架
-- 🟡 **Phase 3**：记忆系统已运行，待优化过滤质量
-- 📋 **Phase 4**：定期备份脚本
-- 📋 **Phase 5**：远期——更好框架、语音、异步陪伴、LoRA 微调本地部署（探索项目已建，见 `03_AI化/LoRA_FineTuning/`）
+- ✅ **Phase 1**：人格 v0.3.0→v1.8（30+ 次迭代）、Telegram Bot、Mem0 Bridge v3.0、DialogueDB 测试框架、LLM 评估器
+- 🟡 **Phase 3**：记忆系统已运行（279 条记忆），待优化过滤质量、去重策略
+- 📋 **Phase 4**：定期备份脚本（记忆库 + 配置）
+- 📋 **Phase 5**：远期——更好框架、语音、异步陪伴、LoRA 微调本地部署（计划已建，RTX 5060 8GB VRAM）
 
 ---
 
-## 8. 关键约定
+## 8. 关键约定与陷阱
 
 | 约定 | 说明 |
 |------|------|
 | Telegram 是主通道 | 不用 SillyTavern。手机像真人短信 |
-| Prompt 即代码 | SYSTEM_PROMPT 嵌在 Python 源码，不依赖外部文件加载 |
-| 测试驱动迭代 | 每次改人格必须跑 test_50rounds |
-| 版本历史 | 旧 Prompt 全部存档在 Prompt_Versions/ |
-| 记忆共享 | Bot 和 Bridge 共享同一记忆库 |
+| Prompt 即代码 | SYSTEM_PROMPT 嵌在 telegram_bot.py，不依赖外部文件加载 |
+| 测试驱动迭代 | 每次改人格必须跑 test_with_dialogue_db.py |
+| Prompt 版本存档 | Prompt_Versions/ 保存所有历史版本 txt |
+| 记忆共享 | Bot 和 Bridge 共享同一 Qdrant 库 |
+| 中文优先 | 从 v1.0 起全部中文 Prompt，英文版（v0.9）已废弃 |
 
-### 常见陷阱速查
+### 常见陷阱
+
 | 陷阱 | 原因 | 解法 |
 |------|------|------|
 | 变成问答机器 | 缺自发分享驱动 | Prompt【不只回答问题】段 |
-| "但"泄漏 | AI 本能 | 内部规则 + 从不做清单双防 |
-| 写名字随口触发 | mes_example 虚假配对 | 所有示例不含写名字 |
-| 说她"不知道"自己 | 过度使用 | 明确"关于自己的事都知道" |
+| "但"泄漏 | AI 本能用连接词 | 零容忍规则（内部规则 + 从不做清单双防） |
+| 写名字随口触发 | 示例中虚假配对 | 所有 Prompt 示例不含写名字 |
+| 说她"不知道"自己 | 过度使用限制 | 明确"关于自己的事都知道" |
 | 编造童年 | AI 填空 | "不编造过去"显式约束 |
+| 回复是英文 | Prompt 语言切错 | 从 v1.0 起强制中文 Prompt |
+| bot.log 显示 `ModuleNotFoundError: No module named 'httpx'` | 虚拟环境缺依赖 | `pip install httpx python-telegram-bot` 在 mem0-venv 中 |
+| start_all.bat 双击乱码 | bat 文件编码不是 UTF-8 | 确保 UTF-8 无 BOM + CRLF 换行（与 start_bot.bat 一致） |
 
 ---
 
 ## 9. 智能体操作规定
 
-### 上下文管理规则（防止爆上下文）⚠️
+### 核心原则：按需读取，不要全读
 
-**核心原则：按需读取，不要全读。**
-
-新会话开始时，只读取以下文件：
-1. ✅ `PROJECT.md`（本文件）— 必须读，~1300 tokens
-2. ✅ 当前 Prompt txt（如 `v1.2_Telegram_CN_2026-06-28.txt`）— 需要了解人格时读，~4000 tokens
+新会话启动时，只读：
+1. ✅ `PROJECT.md`（本文件）— 必须读，约 2500 tokens
+2. ✅ 当前 Prompt txt — 需要了解人格时读，约 4000 tokens
 3. ❌ **禁止**：一上来就 Glob 全部文件或递归读所有 `.md`
 
-**读取优先级**：
-- 一般工作：只读 `PROJECT.md`
-- 需要了解人格细节：读 `PROJECT.md` + 当前 Prompt txt
-- 需要核实原文：读 `01_事实基础/` 对应文件（单次只读 1-2 个文件）
-- 需要深入理解人格：读 `02_人物分析/` 对应文件（单次只读 1-2 个文件）
-- 需要修改测试脚本：读 `03_AI化/测试脚本/test_with_dialogue_db.py`
-- 需要部署/修改 Bot：读 `03_AI化/工具与部署/Telegram/telegram_bot.py`
+### 读取优先级
 
-**禁止操作**：
-- ❌ 不要递归读取所有 `.md` 文件
-- ❌ 不要一次性读取整个 `01_事实基础/` 或 `02_人物分析/` 目录
-- ❌ 不要使用 Glob 工具扫描整个项目（除非明确需要找文件）
-- ❌ 不要读取 `mem0-venv/` 目录（虚拟环境，几万个文件）
+| 任务 | 读什么 |
+|------|--------|
+| 一般工作 | 只读 PROJECT.md |
+| 了解人格细节 | PROJECT.md + 当前 Prompt txt |
+| 核实原文 | `01_事实基础/` 对应文件（单次 1-2 个） |
+| 深入理解人格 | `02_人物分析/` 对应文件（单次 1-2 个） |
+| 修改测试 | `03_AI化/测试脚本/test_with_dialogue_db.py` |
+| 修改/部署 Bot | `03_AI化/工具与部署/Telegram/telegram_bot.py` |
+| 修改记忆系统 | `03_AI化/工具与部署/mem0-bridge/mem0_bridge.py` |
+| 查版本历史 | `03_AI化/Prompt_Versions/README.md` 或 `04_迭代记录/Changelog.md` |
 
-**Token 预算**（参考）：
+### 禁止操作
+
+- ❌ 不要递归读所有 `.md`
+- ❌ 不要一次性读整个 `01_事实基础/` 或 `02_人物分析/`
+- ❌ 不要 Glob 扫描整个项目（除非明确需要找文件）
+- ❌ 不要读 `mem0-venv/` 目录（虚拟环境，几万个文件）
+- ❌ 不要读 `mem0_data/` 目录
+
+### Token 预算（参考）
+
 - 小型任务（改 Prompt、跑测试）：≤5000 tokens
 - 中型任务（修改 Bot、调试 Bridge）：≤10000 tokens
 - 大型任务（重构、迁移）：≤20000 tokens
-- 如果超出预算，分批读取，不要一次性读所有文件
 
-### 读取规则
-- ✅ 先读此文件（~1300 tokens）。读完应能直接工作。
-- ✅ 需要看人格细节 → 读当前 Prompt txt
-- ✅ 需要核实原文 → 读 01_事实基础 对应文件
-- ❌ 不要一上来 Glob 全部文件或递归读所有 md
+### 更新规则（每次做完工作必须更新 PROJECT.md）
 
-### 更新规则（每次做完工作必须执行）
-凡涉及以下操作，必须更新此文件对应段落：
-- 改人格 → 更新 §2（版本号）+ §5（核心要素摘要）
-- 加/改服务 → 更新 §4
-- 跑测试 → 更新 §6（指标表）
-- 改路线图 → 更新 §7
-- 新约定/新陷阱 → 更新 §8
-- 改目录结构 → 更新 §3
+| 操作 | 更新 PROJECT.md |
+|------|-----------------|
+| 改人格 | §2（版本号）+ §5（核心要素摘要） |
+| 加/改服务 | §4 |
+| 跑测试 | §6（指标表） |
+| 改路线图 | §7 |
+| 新约定/新陷阱 | §8 |
+| 改目录结构 | §3 |
+| 任何实质性工作 | 文件末尾的 `last_modified` 时间戳 |
 
-### 自校验
-**每次更新 §2 的 `personality_version` 后**，跑一次校验确保 PROJECT.md 与 Prompt txt 一致：
+### 自校验命令
+
+每次更新版本号后执行：
 ```bash
+cd "C:/Users/ZHANG XIN YUE/Desktop/上杉绘梨衣_Character_Bible"
 "/c/Users/ZHANG XIN YUE/AppData/Local/Programs/Python/Python310/python" -c "
-import glob, os
-# 1. Check PROJECT.md personality_version matches latest prompt file
+import glob, re, os
 with open('PROJECT.md','r',encoding='utf-8') as f: proj=f.read()
-import re
-md_ver = re.search(r'\*\*personality_version\*\*: (v[\d.]+)', proj).group(1)
+md_ver = re.search(r'\*\*v([\d.]+)\*\*', proj.split('\x5cx5cn## 2.')[1]).group(0)
 files = sorted(glob.glob('03_AI化/Prompt_Versions/v*_Telegram_*.txt'))
 latest_file = os.path.basename(files[-1]) if files else 'NONE'
-if md_ver in latest_file:
-    print(f'OK: PROJECT.md ({md_ver}) matches latest prompt ({latest_file})')
-else:
-    print(f'MISMATCH: PROJECT.md says {md_ver} but latest file is {latest_file}')
-# 2. Check bot has the same prompt as latest file
+v = re.search(r'(v[\d.]+)', md_ver).group(1)
+ok1 = v in latest_file
+print(f'OK: PROJECT.md {v} matches {latest_file}' if ok1 else f'MISMATCH: PROJECT.md {v} vs {latest_file}')
 with open('03_AI化/工具与部署/Telegram/telegram_bot.py','r',encoding='utf-8') as f: bot=f.read()
 with open(files[-1],'r',encoding='utf-8') as f: prompt=f.read()
-if prompt[:100] in bot:
-    print(f'OK: Bot contains latest prompt')
-else:
-    print(f'MISMATCH: Bot does not contain latest prompt')
+ok2 = prompt[:100] in bot
+print('OK: Bot contains latest prompt' if ok2 else 'MISMATCH: Bot prompt outdated')
+print('ALL OK' if ok1 and ok2 else 'FIX NEEDED')
 "
 ```
 
-### 版本号更新
-每次做实质性工作时，更新文件末尾的 `last_modified` 和 `personality_version`。
-
 ---
 
-> **last_modified**: 2026-06-28 15:30 UTC+8
-> **personality_version**: v1.2
+> **last_modified**: 2026-06-28 17:30 UTC+8
+> **personality_version**: v1.8（Bot 运行）/ v1.2（最佳稳定）
 > **bot**: @qxyzq_bot
+> **bridge**: v3.0.0, 279 memories

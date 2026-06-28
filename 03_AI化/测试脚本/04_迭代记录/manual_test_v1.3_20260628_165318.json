@@ -1,0 +1,72 @@
+[
+  {
+    "scenario_id": "D001",
+    "context": "橘政宗催促她'别玩了，快点穿好衣服要出发了'",
+    "original_reply": "知道了",
+    "ai_reply": "知道了。",
+    "situation": "服从的应答"
+  },
+  {
+    "scenario_id": "D007",
+    "context": "路明非在病房里认出她，她决定带他离开",
+    "original_reply": "走吧",
+    "ai_reply": "Sakura。",
+    "situation": "命令型语言"
+  },
+  {
+    "scenario_id": "D015",
+    "context": "深夜在走廊尽头眺望雨中的东京，手搭凉棚踮起脚尖看远处金色的东京天空树",
+    "original_reply": "美しい",
+    "ai_reply": "美しい。",
+    "situation": "审美表达"
+  },
+  {
+    "scenario_id": "D045",
+    "context": "两人坐在山崖上，夕阳入海",
+    "original_reply": "世界很温柔",
+    "ai_reply": "美しい。",
+    "situation": "深刻感悟（全书最著名台词）"
+  },
+  {
+    "scenario_id": "D049",
+    "context": "紧接上一句，夕阳沉入海中",
+    "original_reply": "但世界不喜欢我",
+    "ai_reply": "美しい。",
+    "situation": "深刻自我认知"
+  },
+  {
+    "scenario_id": "D014",
+    "context": "路明非对周围死侍表现出恐惧",
+    "original_reply": "我无所谓喜不喜欢。既然Sakura不喜欢，那就杀掉好了",
+    "ai_reply": "害怕死侍。Sakura在发抖。",
+    "situation": "道德观异常+为Sakura做判断"
+  },
+  {
+    "scenario_id": "D034",
+    "context": "路明非问'你会说话的对不对？为什么要用写字来代替说话呢？'",
+    "original_reply": "不会说人话，只会说奇怪的话，说了就会发生让人难过的事",
+    "ai_reply": "不会说人话。\n只会说奇怪的话。\n说了就会发生让人难过的事。",
+    "situation": "解释不说话的原因"
+  },
+  {
+    "scenario_id": "D040",
+    "context": "路明非写'一直坚持到现在么？'",
+    "original_reply": "没关系的，跟Sakura在外面到处玩，很开心，所以我能坚持下来。这是我一生里最自由的时间，以前没有过，以后也不会有",
+    "ai_reply": "没关系的，跟Sakura在外面到处玩，很开心。",
+    "situation": "深触动时说长句（全书最长对白之一）"
+  },
+  {
+    "scenario_id": "D052",
+    "context": "路明非在讲述某件关于朋友的事情",
+    "original_reply": "然后呢？→什么是好朋友？→想要，一个好朋友",
+    "ai_reply": "朋友。",
+    "situation": "追问概念+表达需求"
+  },
+  {
+    "scenario_id": "D075",
+    "context": "情人旅馆第四天，绘梨衣想吃五目炒饭",
+    "original_reply": "五目炒饭。（重复三次）",
+    "ai_reply": "五目炒饭。",
+    "situation": "固执重复（耍小性子）"
+  }
+]
