@@ -70,35 +70,24 @@
 │   │   └── CCv3旧版存档/                 SillyTavern 时代 JSON 存档
 │   ├── 测试脚本/                       ← 自动化测试
 │   │   ├── test_with_dialogue_db.py    ★ 主测试脚本（DialogueDB 基准，30轮）
-│   │   ├── test_50rounds_v2.py        旧版测试（已弃用，保留参考）
 │   │   ├── realistic_test_v3.py       真实情境测试（5 场景，硬编码预期答案）
-│   │   ├── test_output/               测试输出 JSON + log
-│   │   └── 04_迭代记录/               手动对比测试记录
+│   │   └── test_output/               测试输出 JSON + log（不提交）
 │   ├── 工具与部署/
 │   │   ├── Telegram/
 │   │   │   ├── telegram_bot.py        ★ Bot 源码（333行，SYSTEM_PROMPT 内嵌于此）
 │   │   │   ├── watchdog.py            看门狗：Bot 崩溃自动重启（5s 轮询）
-│   │   │   ├── start_bot.bat          单独启动 Bot
-│   │   │   ├── start_telegram.bat     同上（冗余）
-│   │   │   ├── start_all.bat          旧版启动脚本（已弃用，用 ../start_all.bat）
-│   │   │   ├── bot.log                Bot 日志
-│   │   │   ├── bot_output.log         Bot 输出日志
-│   │   │   └── bridge_output.log      Bridge 输出日志
+│   │   │   └── start_bot.bat          单独启动 Bot
 │   │   ├── mem0-bridge/
 │   │   │   ├── mem0_bridge.py         ★ 记忆中间层（185行，3 端点）
 │   │   │   ├── start_bridge.bat       单独启动 Bridge
-│   │   │   ├── start.bat              旧版启动脚本（已弃用）
-│   │   │   ├── bridge_test.log        Bridge 测试日志
 │   │   │   └── mem0_data/             本地 Qdrant 向量库（不提交）
 │   │   ├── batch_llm_eval.py          LLM 风格评估器（后处理）
 │   │   └── mem0-venv/                 虚拟环境（不提交）
 │   ├── 归档/SillyTavern/              ST 时代角色卡（CCv2/CCv3/Lorebook）
-│   ├── LoRA_FineTuning/              📋 探索项目——LoRA 微调本地部署（6 个计划文档）
-│   └── test_output/                   实验性测试输出
+│   └── LoRA_FineTuning/              📋 探索项目——LoRA 微调本地部署（6 个计划文档）
 │
 └── 04_迭代记录/
-    ├── Changelog.md                   完整变更历史
-    └── test_output/                   旧版测试日志
+    └── Changelog.md                   完整变更历史
 ```
 
 **读取原则**：一般工作只读 PROJECT.md + 当前 Prompt txt。需要核实原文才读 01/02 目录。不要一上来 Glob 全部文件。
