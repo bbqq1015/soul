@@ -56,7 +56,8 @@
 │   └── CB_11_Evidence.md             49 条原文证据（57% S级、41% A级）
 │
 ├── 00_原材料/                          ← 原作文本、章节摘要等原始素材
-│   └── 上杉绘梨衣章节摘要/
+│   ├── 上杉绘梨衣章节摘要/
+│   └── 图片/                            绘梨衣相关图片（5 张）
 │
 ├── 03_AI化/
 │   ├── start_all.bat                   ★ 一键启动（杀旧进程→Bridge→5s→Bot）
@@ -84,6 +85,7 @@
 │   │   ├── batch_llm_eval.py          LLM 风格评估器（后处理）
 │   │   └── mem0-venv/                 虚拟环境（不提交）
 │   ├── 归档/SillyTavern/              ST 时代角色卡（CCv2/CCv3/Lorebook）
+│   ├── 归档/废弃脚本/                  旧版测试脚本存档（26 个文件）
 │   └── LoRA_FineTuning/              📋 探索项目——LoRA 微调本地部署（6 个计划文档）
 │
 └── 04_迭代记录/
@@ -522,8 +524,8 @@ python -c "with open('03_AI化/工具与部署/Telegram/telegram_bot.py','r',enc
 
 ---
 
-> **last_modified**: 2026-06-28 23:30 UTC+8
+> **last_modified**: 2026-07-28 22:50 UTC+8
 > **personality_version**: v1.8（Bot 运行）/ v1.2（最佳稳定）
 > **bot**: @qxyzq_bot
 > **bridge**: v3.0.0, 483 memories
-> **git**: master, 7 commits
+> **git**: master, 9 commits
