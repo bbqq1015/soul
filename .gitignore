@@ -1,1 +1,6 @@
 test_output/
+.env
+.workbuddy/
+mem0_data/
+__pycache__/
+*.log
