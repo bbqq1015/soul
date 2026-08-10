@@ -4,6 +4,30 @@
 
 ---
 
+## Telegram 无响应修复 — 2026-08-10
+
+### 故障
+Telegram Bot 无回应。排查发现 Bridge 和 Bot 均未运行。
+
+### 根因
+`mem0-venv` 虚拟环境失效——它基于 `.workbuddy` 里的 Python 3.13.12 创建（见 `pyvenv.cfg`），该基础 Python 已不存在（疑似随某个软件卸载被连带删除）。venv 的 `Scripts/python.exe` 启动时报 `did not find executable at ...\.workbuddy\...\python.exe`，导致 Bridge、Bot 都无法启动。
+
+### 修复
+- 编辑 `mem0-venv/pyvenv.cfg`，将 `home`/`executable`/`version` 从失效的 `.workbuddy` 路径改为系统 `C:\Program Files\Python313`（3.13.14）
+- venv 内 `site-packages`（httpx/fastapi/qdrant_client/python-telegram-bot）均完好，无需重装
+- 原配置已备份为 `pyvenv.cfg.bak`
+
+### 验证（2026-08-10 20:15）
+- ✅ venv Python 3.13.14 可运行，关键依赖导入正常
+- ✅ Mem0 Bridge 启动成功，监听 127.0.0.1:8800，日志正常
+- ✅ Telegram Bot 启动成功（`getMe → 200 OK`，`Application started`）
+
+### 注意事项
+- 本次由 Claude 后台方式启动服务，关会话/重启会停；常驻仍用 `start_all.bat`
+- 若 `.workbuddy` 相关软件已卸载，后续重装 Python 环境时注意不要再用已删除的路径建 venv
+
+---
+
 ## 项目整理 — 2026-06-28 (session 3)
 
 ### 文件夹重整

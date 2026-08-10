@@ -372,6 +372,7 @@ python realistic_test_v3.py v1.8 5
 | 06-26 | 首个 Prompt v0.3.0。SillyTavern 角色卡时代。 |
 | 06-27 | Telegram Bot `@qxyzq_bot` 上线。Mem0 Bridge v3.0。50轮测试。 |
 | 06-28 | v1.2 达 92.0 最高分。测试脚本 bug 修复。文件夹重整。v1.8 部署。 |
+| 08-10 | 修复 `mem0-venv` 失效（基础 Python `.workbuddy` 被删，pyvenv.cfg 改指向 `C:\Program Files\Python313`）。详见 Changelog。 |
 
 详细版本差异见 `git log -p` 和 `Prompt_Versions/README.md`。
 
@@ -400,6 +401,7 @@ python realistic_test_v3.py v1.8 5
 | 编造童年 | AI 填空 | "不编造过去"显式约束 |
 | 回复是英文 | Prompt 语言切错 | 从 v1.0 起强制中文 Prompt |
 | bot.log 显示 `ModuleNotFoundError: No module named 'httpx'` | 虚拟环境缺依赖 | `pip install httpx python-telegram-bot` 在 mem0-venv 中 |
+| Bridge/Bot 无法启动，报 `did not find executable at ...\.workbuddy\...` | `mem0-venv` 的基础 Python 被删（venv 失效） | 改 `mem0-venv/pyvenv.cfg` 指向系统 Python（如 `C:\Program Files\Python313`），依赖无需重装。详见 Changelog 2026-08-10 |
 | start_all.bat 双击乱码 | bat 文件编码不是 UTF-8 | 确保 UTF-8 无 BOM + CRLF 换行（与 start_bot.bat 一致） |
 
 ---
@@ -524,7 +526,7 @@ python -c "with open('03_AI化/工具与部署/Telegram/telegram_bot.py','r',enc
 
 ---
 
-> **last_modified**: 2026-07-28 22:50 UTC+8
+> **last_modified**: 2026-08-10 20:20 UTC+8
 > **personality_version**: v1.8（Bot 运行）/ v1.2（最佳稳定）
 > **bot**: @qxyzq_bot
 > **bridge**: v3.0.0, 483 memories
