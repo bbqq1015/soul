@@ -75,6 +75,8 @@
 │   ├── 测试脚本/                       ← 自动化测试
 │   │   ├── test_with_dialogue_db.py    ★ 主测试脚本（DialogueDB 基准，30轮）
 │   │   ├── realistic_test_v3.py       真实情境测试（5 场景，硬编码预期答案）
+│   │   ├── daily_test_v2.py           v2.0 日常对话测试（20轮，自然风格）
+│   │   ├── 对话测试/                  v2.0 日常测试输出 JSON + log
 │   │   └── test_output/               测试输出 JSON + log（不提交）
 │   ├── 工具与部署/
 │   │   ├── Telegram/
@@ -281,9 +283,10 @@ print('Done')
 
 | 脚本 | 位置 | 用途 |
 |------|------|------|
-| `test_with_dialogue_db.py` ★ | `03_AI化/测试脚本/` | 主测试：30轮对话，基于 DialogueDB 基准评分 |
+| `test_with_dialogue_db.py` ★ | `03_AI化/测试脚本/` | 主测试：30轮对话，基于 DialogueDB 基准评分（原著风格） |
 | `batch_llm_eval.py` | `03_AI化/工具与部署/` | 后处理：用 LLM 替换基础分的 placeholder，输出最终分数 |
 | `realistic_test_v3.py` | `03_AI化/测试脚本/` | 实验性：5个固定场景 vs 硬编码预期答案 |
+| `daily_test_v2.py` | `03_AI化/测试脚本/` | **v2.0 日常对话测试**：20轮，覆盖喜好/身世/亲近/好奇/情绪。输出到 `对话测试/` |
 
 ### 6.2 运行测试
 
@@ -324,6 +327,7 @@ python realistic_test_v3.py v1.8 5
 | v1.2 (中文) | 89.0 | **92.0** | 少数超短（"早。"=6/20 LLM） |
 | v1.3 (中文) | 88.3 | **91.1** | R26 回归："我也害怕，但想和你一起。" |
 | v1.8 (中文) | — | **86.7** | "两句话"违规 17/30 (56%) |
+| v2.0 (中文) | — | 20轮日常 | 自然真人感测试（2026-08-10），喜好/身世/亲近全部达标，仅 R13 幻觉（脚本缺前置信息） |
 
 ### 6.5 目标
 
@@ -338,16 +342,17 @@ python realistic_test_v3.py v1.8 5
 - 亲近感：让她记得你的习惯、喜好、重要日子
 - 衡量方式：定期回顾对话，检查"是否记得/是否主动"——不硬性打分，作为方向性 checklist
 
-**v2.0 自然真人感测试方向**（待建立）：
+**v2.0 自然真人感测试方向**（`daily_test_v2.py` 已建立，2026-08-10）：
 - 话术自然度：不再有"2-8字铁律"下的生硬感
 - 人设一致性：记得喜好与记忆，性格天真真诚
 - 亲近感：关系是否随对话自然加深
-- 现有 DialogueDB 基准侧重原著风格，v2.0 需新建适合自然风格的测试样本
+- 20 轮日常测试通过（喜好/身世/亲近全达标），R13 幻觉需在脚本补前置信息修复
 
 ### 6.6 测试日志
 
 - 主测试输出：`03_AI化/测试脚本/test_output/db_test_{ver}_{timestamp}.json` + `.log`
 - LLM 评估输出：`{json_file}_llm_eval.json`
+- v2.0 日常测试：`03_AI化/测试脚本/对话测试/daily_test_v2_{timestamp}.json` + `.log`
 - 旧版日志：`04_迭代记录/test_output/`
 
 ---
@@ -545,7 +550,7 @@ python -c "with open('03_AI化/工具与部署/Telegram/telegram_bot.py','r',enc
 
 ---
 
-> **last_modified**: 2026-08-10 21:00 UTC+8
+> **last_modified**: 2026-08-10 21:20 UTC+8
 > **personality_version**: v2.0（Bot 运行，自然真人感·重开关系版）
 > **bot**: @qxyzq_bot
 > **bridge**: v3.0.0, 483 memories
